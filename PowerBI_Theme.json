@@ -1,0 +1,39 @@
+{
+  "name": "Aurelia Mercantile - Warm Neutral",
+  "dataColors": [
+    "#6B4F3A",
+    "#B58B5A",
+    "#D9B98C",
+    "#8A9A7B",
+    "#C47A5A",
+    "#7D6B91",
+    "#D8C7B2",
+    "#3F5965"
+  ],
+  "background": "#F7F3ED",
+  "foreground": "#3B3028",
+  "tableAccent": "#8B674A",
+  "good": "#6F8B68",
+  "neutral": "#C49A55",
+  "bad": "#B85C50",
+  "visualStyles": {
+    "*": {
+      "*": [
+        {
+          "title": [
+            {
+              "fontFace": "Aptos Display",
+              "color": {
+                "solid": {
+                  "color": "#3B3028"
+                }
+              },
+              "fontSize": 14,
+              "bold": true
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
