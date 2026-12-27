@@ -1,141 +1,112 @@
 # Power Query M — Data Preparation
 
-This guide prepares the three CSV tables in Power BI. The source files are synthetic and use INR.
+This guide matches the actual CSV headers in this repository. All three tables use synthetic data.
 
-## 1. Import the CSV files
+## Import and rename queries
 
-In Power BI Desktop, use **Home → Get data → Text/CSV** and import:
-- `Sales.csv`
-- `Customers.csv`
-- `Products.csv`
+In Power BI Desktop, import `Sales.csv`, `Customers.csv`, and `Products.csv` using **Home → Get data → Text/CSV**. Rename the queries exactly as shown below.
 
-Rename the queries exactly to `Sales`, `Customers`, and `Products`.
+> In each query, replace the placeholder path with the full path to the downloaded CSV file. The sample paths below assume the files are in a folder named `data`.
 
-## 2. Sales query
+## Sales
 
-Open **Transform data → Advanced Editor** for the Sales query and use:
+Actual columns: `OrderID`, `OrderDate`, `CustomerID`, `ProductID`, `Quantity`, `Sales`, `Profit`, `Discount`, `SalesChannel`.
 
 ```powerquery
 let
     Source = Csv.Document(
-        File.Contents("Sales.csv"),
+        File.Contents("C:\\YourProject\\data\\Sales.csv"),
         [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]
     ),
-    PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
-    ChangedTypes = Table.TransformColumnTypes(
-        PromotedHeaders,
-        {
-            {"OrderID", Int64.Type},
-            {"OrderDate", type date},
-            {"CustomerID", Int64.Type},
-            {"ProductID", Int64.Type},
-            {"Quantity", Int64.Type},
-            {"UnitPrice", Currency.Type},
-            {"Discount", type number},
-            {"Sales", Currency.Type},
-            {"Profit", Currency.Type},
-            {"SalesChannel", type text}
-        },
-        "en-IN"
-    ),
-    TrimmedText = Table.TransformColumns(
-        ChangedTypes,
-        {{"SalesChannel", Text.Trim, type text}}
-    )
+    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+    Types = Table.TransformColumnTypes(Headers, {
+        {"OrderID", type text}, {"OrderDate", type date},
+        {"CustomerID", type text}, {"ProductID", type text},
+        {"Quantity", Int64.Type}, {"Sales", Currency.Type},
+        {"Profit", Currency.Type}, {"Discount", Percentage.Type},
+        {"SalesChannel", type text}
+    }, "en-IN"),
+    Trimmed = Table.TransformColumns(Types, {
+        {"OrderID", Text.Trim, type text},
+        {"CustomerID", Text.Trim, type text},
+        {"ProductID", Text.Trim, type text},
+        {"SalesChannel", Text.Trim, type text}
+    })
 in
-    TrimmedText
+    Trimmed
 ```
 
-If Power BI cannot locate the file with the relative path, use the full local path to `Sales.csv` in `File.Contents`.
+## Customers
 
-## 3. Customers query
-
-Set the Customers query types as follows:
+Actual columns: `CustomerID`, `CustomerName`, `Segment`, `Region`, `City`.
 
 ```powerquery
 let
     Source = Csv.Document(
-        File.Contents("Customers.csv"),
+        File.Contents("C:\\YourProject\\data\\Customers.csv"),
         [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]
     ),
-    PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
-    ChangedTypes = Table.TransformColumnTypes(
-        PromotedHeaders,
-        {
-            {"CustomerID", Int64.Type},
-            {"CustomerName", type text},
-            {"Gender", type text},
-            {"Age", Int64.Type},
-            {"City", type text},
-            {"Region", type text},
-            {"CustomerSegment", type text}
-        },
-        "en-IN"
-    ),
-    TrimmedText = Table.TransformColumns(
-        ChangedTypes,
-        {
-            {"CustomerName", Text.Trim, type text},
-            {"City", Text.Trim, type text},
-            {"Region", Text.Trim, type text},
-            {"CustomerSegment", Text.Trim, type text}
-        }
-    )
+    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+    Types = Table.TransformColumnTypes(Headers, {
+        {"CustomerID", type text}, {"CustomerName", type text},
+        {"Segment", type text}, {"Region", type text}, {"City", type text}
+    }),
+    Trimmed = Table.TransformColumns(Types, {
+        {"CustomerID", Text.Trim, type text},
+        {"CustomerName", Text.Trim, type text},
+        {"Segment", Text.Trim, type text},
+        {"Region", Text.Trim, type text},
+        {"City", Text.Trim, type text}
+    })
 in
-    TrimmedText
+    Trimmed
 ```
 
-## 4. Products query
+## Products
+
+Actual columns: `ProductID`, `ProductName`, `Category`, `SubCategory`, `UnitPrice`, `UnitCost`.
 
 ```powerquery
 let
     Source = Csv.Document(
-        File.Contents("Products.csv"),
+        File.Contents("C:\\YourProject\\data\\Products.csv"),
         [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]
     ),
-    PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
-    ChangedTypes = Table.TransformColumnTypes(
-        PromotedHeaders,
-        {
-            {"ProductID", Int64.Type},
-            {"ProductName", type text},
-            {"Category", type text},
-            {"SubCategory", type text},
-            {"UnitCost", Currency.Type},
-            {"UnitPrice", Currency.Type}
-        },
-        "en-IN"
-    ),
-    TrimmedText = Table.TransformColumns(
-        ChangedTypes,
-        {
-            {"ProductName", Text.Trim, type text},
-            {"Category", Text.Trim, type text},
-            {"SubCategory", Text.Trim, type text}
-        }
-    )
+    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+    Types = Table.TransformColumnTypes(Headers, {
+        {"ProductID", type text}, {"ProductName", type text},
+        {"Category", type text}, {"SubCategory", type text},
+        {"UnitPrice", Currency.Type}, {"UnitCost", Currency.Type}
+    }),
+    Trimmed = Table.TransformColumns(Types, {
+        {"ProductID", Text.Trim, type text},
+        {"ProductName", Text.Trim, type text},
+        {"Category", Text.Trim, type text},
+        {"SubCategory", Text.Trim, type text}
+    })
 in
-    TrimmedText
+    Trimmed
 ```
 
-## 5. Model relationships
+## Model relationships
 
-Create these relationships in **Model view**:
+Create these active relationships in Model view:
 
 | One side | Many side | Cardinality |
 |---|---|---|
 | Customers[CustomerID] | Sales[CustomerID] | One-to-many |
 | Products[ProductID] | Sales[ProductID] | One-to-many |
 
-Use single-direction filtering from Customers and Products to Sales. Keep the dimension tables on the one side.
+Use single-direction filtering from each dimension table into Sales. The IDs are text keys (for example, `C0001` and `P001`), not numbers.
 
-## 6. Validation checklist
+## Validation checklist
 
-- Confirm each ID column has the Whole Number data type.
-- Confirm OrderDate is Date, not Text.
-- Confirm UnitPrice, Sales, Profit, UnitCost are numeric/currency.
-- Check that CustomerID and ProductID in Sales have matching dimension records.
-- Check that Sales and Profit do not contain unexpected nulls.
-- Confirm the model has exactly the two relationships above before building visuals.
+- OrderDate is Date; Quantity is Whole Number.
+- Sales, Profit, UnitPrice and UnitCost are numeric/currency.
+- Discount is numeric. Format it as a percentage only if the stored values are fractions from 0 to 1.
+- CustomerID and ProductID are Text in every related table.
+- Confirm no blank keys and no unmatched fact-table keys.
+- Confirm Sales has one row per OrderID if the intended grain is one order per row.
+- Confirm both relationships are active and filter from dimensions to fact.
 
-**Note:** These are source-preparation instructions. The queries must be adapted to the local file paths selected in Power BI Desktop.
+**Important:** This file documents the actual repository schema. Adjust only the local file paths when importing.
